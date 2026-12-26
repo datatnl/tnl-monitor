@@ -1,0 +1,19 @@
+{
+  "name": "tnl-monitor",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Tell No Lies tracking and consent monitoring",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "check": "node src/index.js",
+    "test": "node --test test/providers.test.js test/assess.test.js test/watch.test.js",
+    "selftest": "node test/selftest.js"
+  },
+  "dependencies": {
+    "@duckduckgo/autoconsent": "19.6.0",
+    "@google-cloud/bigquery": "^8.0.0",
+    "@google-cloud/storage": "^9.0.0",
+    "playwright": "1.66.1"
+  }
+}

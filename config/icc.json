@@ -1,0 +1,43 @@
+{
+  "id": "icc",
+  "name": "ICC Sydney",
+  "locale": "en-AU",
+  "timezone": "Australia/Sydney",
+  "defaultConsent": "denied",
+  "sites": [
+    {
+      "id": "icc-sydney",
+      "name": "ICC Sydney",
+      "origin": "https://iccsydney.com.au",
+      "banner": "osano",
+      "pages": ["/", "/contact-us/icc-sydney-sales-enquiries/", "/whats-on/"],
+      "next": "/visitors/",
+      "gtm": "GTM-5PBRQG8",
+      "ga4": "312947617",
+      "expectAfterAccept": ["GA4", "Meta", "LinkedIn"]
+    },
+    {
+      "id": "tiktok-ec",
+      "name": "TikTok Entertainment Centre",
+      "origin": "https://tiktokentcent.com",
+      "banner": "osano",
+      "pages": ["/", "/contact-us/sales-enquiries/", "/whats-on/"],
+      "next": "/venue/seating-maps/",
+      "gtm": "GTM-KDVGK7Q",
+      "ga4": "312947617",
+      "expectAfterAccept": ["GA4", "Meta", "LinkedIn"]
+    },
+    {
+      "id": "cutaway",
+      "name": "The Cutaway",
+      "origin": "https://cutawaybarangaroo.com.au",
+      "banner": "osano",
+      "pages": ["/", "/contact/sales-enquiries/", "/whats-on/"],
+      "next": "/visit/",
+      "gtm": "GTM-MPQWW24H",
+      "ga4": "553401938",
+      "expectAfterAccept": ["GA4", "Meta", "LinkedIn"]
+    }
+  ],
+  "accepted": []
+}

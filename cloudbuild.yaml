@@ -1,0 +1,51 @@
+# Runs on every push to main. A version that fails its tests is never put live.
+substitutions:
+  _REGION: australia-southeast1
+  _IMAGE: australia-southeast1-docker.pkg.dev/tnl-mcp/tnl-monitor/app
+steps:
+  - id: build
+    name: gcr.io/cloud-builders/docker
+    args: [build, --build-arg, 'VERSION=$SHORT_SHA', -t, '${_IMAGE}:$SHORT_SHA', .]
+
+  # The rules first, then the dummy sites in all four browsers.
+  - id: test
+    name: gcr.io/cloud-builders/docker
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        { docker run --rm --entrypoint npm "${_IMAGE}:$SHORT_SHA" test &&
+          docker run --rm --ipc=host --entrypoint npm "${_IMAGE}:$SHORT_SHA" run selftest; } 2>&1 | tee /workspace/tests.log
+        echo "$${PIPESTATUS[0]}" > /workspace/tests.exit
+
+  # Claude can read BigQuery but not build logs, so the result goes there. The build stops here if a test failed.
+  - id: save-result-or-stop
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: bash
+    env: ['VERSION=$SHORT_SHA', 'BUILD=$BUILD_ID']
+    args:
+      - -ceu
+      - |
+        python3 deploy/build-result.py > /workspace/row.json
+        bq --project_id="$PROJECT_ID" --location="${_REGION}" load --source_format=NEWLINE_DELIMITED_JSON monitor.builds /workspace/row.json \
+          finished_at:TIMESTAMP,version:STRING,build_id:STRING,passed:BOOLEAN,log:STRING
+        test "$$(cat /workspace/tests.exit)" = 0
+
+  - id: push
+    name: gcr.io/cloud-builders/docker
+    args: [push, '${_IMAGE}:$SHORT_SHA']
+
+  - id: put-live
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: bash
+    args:
+      - -ceu
+      - |
+        for job in tnl-monitor-check tnl-monitor-watch; do
+          gcloud run jobs update "$$job" --region "${_REGION}" --image "${_IMAGE}:$SHORT_SHA"
+        done
+        gcloud run jobs execute tnl-monitor-check --region "${_REGION}" --args=check,--reason,new-version --async
+options:
+  logging: CLOUD_LOGGING_ONLY
+  machineType: E2_HIGHCPU_8
+timeout: 2400s
